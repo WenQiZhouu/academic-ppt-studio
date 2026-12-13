@@ -1,0 +1,12 @@
+{
+  "name": "academic-ppt-studio",
+  "displayName": "Academic PPT Studio",
+  "version": "1.2.0",
+  "description": "Zero-AI-flavor academic presentation & defense PPT studio for researchers (supports custom university .pptx master inheritance, 300 DPI frameless LaTeX formulas, 3x3 visual self-check, live config HUD & speaker notes).",
+  "author": "WenQiZhouu",
+  "homepage": "https://github.com/WenQiZhouu/academic-ppt-studio",
+  "icon": "assets/logo.svg",
+  "skills": [
+    "skills/academic-ppt-studio"
+  ]
+}

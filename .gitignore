@@ -1,0 +1,13 @@
+# 严禁将任何闭源二进制、安装包或本地配置提交到公开仓库
+*.exe
+*.pyd
+*.dll
+*.zip
+*.7z
+*.pptx
+*.pdf
+*.env
+*.key
+__pycache__/
+.DS_Store
+Thumbs.db
