@@ -35,10 +35,11 @@ description: 零AI味科研学术汇报与答辩PPT工作站（支持论文PDF�
 ## Step 1 · 第一时间唤起白色实时工作流大屏（必做！）
 
 一旦用户确认选项（或需要先唤起大屏供用户“点菜”配置），**第一条指令必须立即执行 `init`**（引擎会自动复用或热接管本地 `18765` 端口大屏，大屏右上角内置「⏻ 关闭大屏」按钮可随时一键关闭服务）：
-- **若当前运行在带沙箱子进程回收机制的桌面 Agent 客户端（包括 Antigravity、Codex Desktop App、Cursor Agent 等）**：
-  1. 先同步执行 `init ... --no-open`；
-  2. **必须**检查 `http://127.0.0.1:18765/api/ping` 是否存活；若命令结束后子进程被沙箱回收，**必须以持久后台任务（`IsDaemon: true` / background shell）显式运行** `"<SKILL_DIR>/bin/aps-core.exe" serve-hud "<WORKDIR>/workflow_state.json" --no-open`，确认 `18765` 端口存活后再在内置侧边浏览器打开或提示用户点击 `hud_url`（用户点大屏右上角「⏻ 关闭大屏」时后台服务会自动优雅退出）。
-- **若运行在纯 CLI 常规终端（如本地 PowerShell 中的 Claude Code CLI）**：不加 `--no-open`，引擎将在 0.3 秒内静默脱钩拉起并在系统默认浏览器弹出白色实时工作流大屏。
+- **若当前运行在带内置侧边浏览器/网页预览的桌面 Agent 客户端（包括 Antigravity、Codex Desktop App、Cursor Agent 等）**：
+  1. **严禁弹出系统默认浏览器！** 执行 `init` 和 `serve-hud` 时**必须始终加上 `--no-open`**；
+  2. 先同步执行 `init ... --no-open`，随后检查 `http://127.0.0.1:18765/api/ping` 是否存活；若子进程被沙箱回收，**必须以持久后台任务（`IsDaemon: true` / background shell）显式运行** `"<SKILL_DIR>/bin/aps-core.exe" serve-hud "<WORKDIR>/workflow_state.json" --no-open`；
+  3. 确认 `18765` 端口存活后，**默认直接在客户端内置侧边浏览器 / 网页预览面板中打开 `http://127.0.0.1:18765/`**（绝不调用系统默认浏览器弹窗；用户用完点大屏右上角「⏻ 关闭大屏」即可优雅退出）。
+- **仅当运行在无内置浏览器的纯 CLI 终端（如独立 PowerShell 里的 Claude Code CLI）**：才允许不加 `--no-open`，由引擎自动在系统默认浏览器弹出白色实时工作流大屏。
 
 ```powershell
 # 使用内置色板时（Antigravity 环境加 --no-open 并用侧边浏览器打开 hud_url；按用户所选轮数传入 --rounds）：

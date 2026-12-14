@@ -42,9 +42,24 @@ if (-not (Test-Path $ExePath)) {
     throw "未找到 $ExePath，请确认 Release 压缩包结构包含 academic-ppt-studio\bin\aps-core.exe"
 }
 
-Write-Host "[2/2] 正在挂载插件至本机 AI 客户端目录..." -ForegroundColor Yellow
+Write-Host "[2/2] 正在同步最新 SKILL.md 并挂载至本机 AI 客户端目录..." -ForegroundColor Yellow
 $SkillTplPath = Join-Path $SkillRoot "SKILL.md"
-$RawSkill = [System.IO.File]::ReadAllText($SkillTplPath, [System.Text.Encoding]::UTF8)
+$RemoteSkillUrl = "https://raw.githubusercontent.com/WenQiZhouu/academic-ppt-studio/main/skills/academic-ppt-studio/SKILL.md"
+$RawSkill = $null
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $resp = Invoke-WebRequest -Uri $RemoteSkillUrl -UseBasicParsing -TimeoutSec 10
+    if ($resp.StatusCode -eq 200 -and $resp.Content.Length -gt 500) {
+        $RawSkill = $resp.Content
+        [System.IO.File]::WriteAllText($SkillTplPath, $RawSkill, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "  [OK] 已在线拉取最新版 SKILL.md" -ForegroundColor Green
+    }
+} catch {
+    Write-Host "  [提示] 在线拉取 SKILL.md 跳过，使用本地离线版本。" -ForegroundColor DarkGray
+}
+if (-not $RawSkill) {
+    $RawSkill = [System.IO.File]::ReadAllText($SkillTplPath, [System.Text.Encoding]::UTF8)
+}
 $RenderedSkill = $RawSkill.Replace("<SKILL_DIR>", $SkillRoot.Replace("\", "/"))
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
