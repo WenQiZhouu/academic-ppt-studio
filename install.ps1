@@ -1,10 +1,11 @@
-﻿# Academic PPT Studio v1.2.0 - Windows 一键在线安装脚本
+﻿# Academic PPT Studio v1.2.1 - Windows 一键在线安装/升级脚本
 # 用法：irm https://raw.githubusercontent.com/WenQiZhouu/academic-ppt-studio/main/install.ps1 | iex
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$Version = "v1.2.0"
-$ReleaseZipName = "Academic_PPT_Studio_v1.2_Win64.zip"
+$Version = "v1.2.1"
+$VerNum = "1.2.1"
+$ReleaseZipName = "Academic_PPT_Studio_v1.2.1_Win64.zip"
 $DefaultUrl = "https://github.com/WenQiZhouu/academic-ppt-studio/releases/download/$Version/$ReleaseZipName"
 $DownloadUrl = if ($env:APS_MIRROR_URL) { $env:APS_MIRROR_URL } else { $DefaultUrl }
 
@@ -18,10 +19,18 @@ Write-Host "   支持：Antigravity / Claude Code / Codex / Cursor" -ForegroundC
 Write-Host "================================================================" -ForegroundColor Cyan
 Write-Host ""
 
-if (-not (Test-Path $ExePath)) {
+$VerJsonPath = Join-Path $SkillRoot "version.json"
+$LocalVer = ""
+if (Test-Path $VerJsonPath) {
+    try { $LocalVer = (Get-Content $VerJsonPath -Raw | ConvertFrom-Json).version } catch {}
+}
+
+if ((-not (Test-Path $ExePath)) -or ($LocalVer -ne $VerNum)) {
+    Get-Process -Name "aps-core" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 300
     New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
     $TmpZip = Join-Path $env:TEMP $ReleaseZipName
-    Write-Host "[1/2] 正在下载本地渲染引擎 ($ReleaseZipName)..." -ForegroundColor Yellow
+    Write-Host "[1/2] 正在下载/升级本地渲染引擎 ($ReleaseZipName)..." -ForegroundColor Yellow
     Write-Host "      下载地址: $DownloadUrl" -ForegroundColor DarkGray
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -34,8 +43,9 @@ if (-not (Test-Path $ExePath)) {
     Write-Host "[1/2] 正在解压引擎至 $InstallRoot ..." -ForegroundColor Yellow
     Expand-Archive -Path $TmpZip -DestinationPath $InstallRoot -Force
     Remove-Item $TmpZip -Force -ErrorAction SilentlyContinue
+    "{`"version`":`"$VerNum`"}" | Set-Content -Path $VerJsonPath -Encoding UTF8
 } else {
-    Write-Host "[1/2] 检测到本地渲染引擎已存在，跳过下载。" -ForegroundColor Green
+    Write-Host "[1/2] 检测到本地渲染引擎已是最新 $Version，跳过下载。" -ForegroundColor Green
 }
 
 if (-not (Test-Path $ExePath)) {

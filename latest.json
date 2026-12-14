@@ -1,0 +1,10 @@
+{
+  "latest_version": "1.2.1",
+  "abi": "py313_win64_v1",
+  "abi_compatible": true,
+  "patch_url": "https://github.com/WenQiZhouu/academic-ppt-studio/releases/download/v1.2.1/aps_hotpatch_v1.2.1.zip",
+  "patch_sha256": "2cba539d5872a446d559b5a8475e99471f6ea40dd0c7191c53591e2acf5ca79b",
+  "patch_sig": "0ADD73A55BB2F1792BD5963CE20D2B9F25FF368A72EAB4E6A718B9239569A2E5",
+  "full_url": "https://github.com/WenQiZhouu/academic-ppt-studio/releases/download/v1.2.1/Academic_PPT_Studio_v1.2.1_Win64.zip",
+  "changelog": "修复激活后黑框闪屏；PPTX体积压降10倍；新增原论文图G10与讲稿G9门禁；引擎自动同步大屏进度；大屏新增一键复制启动指令"
+}
