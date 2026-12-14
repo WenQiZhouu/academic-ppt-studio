@@ -9,7 +9,8 @@ description: 零AI味科研学术汇报与答辩PPT工作站（支持论文PDF�
 
 > **核心引擎执行红线（强制遵守）**：
 > 1. **严禁绕过引擎自写 PPTX**：所有幻灯片构建、自定义 `.pptx` 母版继承与排版调整**必须且只能**通过修改 `deck_spec.json` 并调用 `aps-core.exe render` 输出；**严禁在任何情况下自行编写 `python-pptx`、COM 或其他脚本直接创建、拼装或覆写 `.pptx` 文件**。
-> 2. **原论文实验图真实性保护**：凡原论文 PDF 中已有的架构图、定性实验对比图、t-SNE 图、注意力热力图等科学图像，**必须直接引用 `extract-pdf` 提取的原始高清图**，严禁自行改色重绘篡改论文原始实验图像；仅对原论文中无图的纯数据表格或文字流程，使用 `auto_chart` / `plot` / `chart_plus_table` 绘制统计图表。
+> 2. **原论文图表强制优先与真实性保护（硬配额！）**：凡输入为 PDF 论文，**必须**执行 `extract-pdf` 并通读 `extracted/paper_digest.json` 中的图注清单，**至少精选并直接嵌入 4–6 张原论文核心图**（框架图/架构图、机理示意图、定性视觉对比图、ROC/PR 或消融曲线等），严禁只放引擎自绘柱状图或纯文字卡片敷衍了事（`audit` G10 门禁会强制拦截 0 原图稿件！）；且原论文实验图严禁改色重绘篡改，仅对论文中无图的纯数据表格或文字流程补充 `auto_chart` / `data_table` / `chart_plus_table`。
+> 3. **大屏配置与讲稿深度强制兜底**：制作前必须调用 `read-config` 读取用户在右侧大屏锁定的场景、风格、轮数与模板；**无论用户在聊天框输入的提示词多么简短（例如只说“写个说明”），只要大屏/任务为学术汇报，就必须产出 12–16 页深度学术汇报，且每页 `speaker_notes` 必须达到 80–200 字完整口播词，并必出独立 `逐页口播讲稿_含时间轴与导师Q&A.md`**。
 
 ---
 
@@ -59,8 +60,8 @@ description: 零AI味科研学术汇报与答辩PPT工作站（支持论文PDF�
    "<SKILL_DIR>/bin/aps-core.exe" step "<WORKDIR>" --stage 2 --status done --note "已完成文献解构与高清原图提取"
    ```
 2. **核心内容编排规范（强制遵守，否则 `audit` 门禁将拦截退回）**：
-   - **能口头讲出来的绝不往 PPT 放**：页面仅保留直观图表 + 极简硬核数据短词（单页非表格汉字总数必须 **≤ 70 字**！详细推导与过渡语句全部写入每页的 `speaker_notes` 及独立讲稿 `.md`）。
-   - **页页有视觉支撑**：除封面（`ncc_cover`）、篇章页（`ncc_section_divider`）、封底（`ncc_closing`）外，每一页内容页必须包含论文原图（`figure_path`）、实时算图（`auto_chart`）或定量三线表（`data_table` / `chart_plus_table`）。
+   - **精炼但不空洞（杜绝 2 字空卡片！）**：页面仅保留直观图表 + 高信息密度硬核短句（非表格单页建议 **45–90 汉字**，多卡片/双图页允许至 **110 汉字**）；**严禁为了凑少字数只写 2–4 个字的干瘪词（如“强假设”“免跨图”）导致卡片下方 70% 空白**！每个卡片/要点栏应写 3–4 条凝练短语（每条 8–16 字，含关键机理词或定量数字）；详细推导、逐图细节解读与过渡衔接全部写入每页的 `speaker_notes`（每页 **80–200 字**）及独立讲稿 `.md`。
+   - **原论文图表优先 + 页页有视觉支撑**：除封面（`ncc_cover`）、篇章页（`ncc_section_divider`）、封底（`ncc_closing`）外，每一页内容页必须包含视觉证据；凡 PDF 提取出原图时，**优先将论文的框架图、原理图、定性对比图、曲线图直接铺进 `top_takeaways_bottom_chart` / `hero_figure` / `dual_figure` / `left_logic_right_visual`**（全册至少 4–6 张原论文图），再辅以 `data_table`、`chart_plus_table`、`formula_method` 与 `auto_chart`。
    - **顶层差异化设计语言与篇章页配置（写在 `deck_spec.json` 顶层）**：
      - `"design_theme"`：`"academic_clean"`（清朗科研标准风，默认）| `"journal_minimal"`（顶刊极简留白风）| `"grant_structured"`（基金答辩结构风）| `"bento_card"`（现代白卡网格风）——全部坚持零 AI 味清朗学术质感；
      - `"divider_style"`：`"toc_highlight"`（全局目录高亮当前章，推荐）| `"minimal_watermark"`（极简居中水印数字）| `"left_block"`（经典左色块编号）。
